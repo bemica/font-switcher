@@ -2,6 +2,18 @@
 
 Thanks for helping. This guide covers setup, the dev loop, how the code fits together, testing and releasing. No browser-extension experience needed.
 
+## Pull request checklist
+
+Two rules are enforced on `main`, so set them up before your first commit:
+
+- [ ] **Every commit message follows [Conventional Commits](#commit-messages)**, e.g. `fix: keep icon fonts on Medium`. Version numbers and the changelog are generated from them.
+- [ ] **Every commit is [signed](#signed-commits)** and shows as "Verified" on GitHub. Unsigned commits can't be merged.
+
+Also:
+
+- [ ] `npm test`, `npm run lint` and `npm run check:css` pass. CI runs them too.
+- [ ] Docs are updated if behaviour or commands changed: README.md for users, this file for developers, CLAUDE.md for AI agents.
+
 ## Prerequisites
 
 | Tool | Why | macOS (Homebrew) |
@@ -171,7 +183,30 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/). 
 | `feat!: …`, or a `BREAKING CHANGE:` footer | a change that breaks existing behaviour | major (1.2.0 → 2.0.0) |
 | `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:` | everything else | none |
 
-When you squash-merge a pull request, its **title** becomes the commit message, so give the PR a conventional title.
+Pull requests are merged with a merge commit, which keeps every commit's message, so make **each** commit conventional, not just the first one. Give the pull request a conventional title too; if it's ever squash-merged, the title becomes the commit message.
+
+## Signed commits
+
+Every commit on `main` must be signed with a GPG or SSH key, so GitHub can show that it really came from you ("Verified"). The repository enforces this; a pull request with unsigned commits can't be merged.
+
+The quickest setup uses the SSH key you probably already use for GitHub:
+
+```sh
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub   # your public key
+git config --global commit.gpgsign true                     # sign every commit
+```
+
+Then add the **same public key** to GitHub a second time, as a *signing* key: go to **Settings → SSH and GPG keys → New SSH key** and set **Key type: Signing Key**. To use GPG instead, see GitHub's guide, [Signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
+
+Check it worked: `git log --show-signature -1` locally, or look for the **Verified** badge next to your commits on GitHub.
+
+Already made unsigned commits on your branch? Re-sign them all, then force-push your branch:
+
+```sh
+git rebase --exec 'git commit --amend --no-edit -S' main
+git push --force-with-lease
+```
 
 ## CI
 
@@ -202,9 +237,13 @@ AMO requires the source code of compiled extensions. The release uploads a `git 
    - `AMO_JWT_ISSUER`, the "JWT issuer"
    - `AMO_JWT_SECRET`, the "JWT secret"
 4. **Let release-please open pull requests:** under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**.
-5. **Recommended:** protect `main` under **Settings → Branches**, so changes arrive through pull requests.
-   - Pull requests opened by GitHub Actions (release-please's) don't trigger CI. If you make CI a *required* check, the release PR can't be merged without an override.
-   - The `publish` job re-runs every check before submitting, so the release PR doesn't need CI.
+5. **Protect `main`:** under **Settings → Rules → Rulesets → New branch ruleset**, target the default branch and enable at least:
+   - **Require signed commits**. See [Signed commits](#signed-commits).
+   - **Require a pull request before merging**, so changes arrive through reviewed pull requests.
+   - **Block force pushes**.
+
+   Pull requests opened by GitHub Actions (release-please's) don't trigger CI. So don't make CI a *required* status check, or the release PR can't be merged without an override. The `publish` job re-runs every check before submitting anyway.
+6. **Merge pull requests with "Create a merge commit".** GitHub signs the merge commits it creates, and the contributors' own signed commits are kept as they are. "Rebase and merge" re-creates the commits, so they no longer carry their authors' signatures.
 
 The first release creates the add-on on AMO from `amo/listing.json`. After that, each release adds a new version.
 

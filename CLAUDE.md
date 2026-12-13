@@ -42,10 +42,11 @@ CI and releases (details in CONTRIBUTING.md, "CI" and "Releasing"):
 7. The content script loads on every page. Keep it small, and add no runtime dependencies. Bundled font files are fetched only on sites where that font is chosen.
 8. Bundled fonts are registered from bytes, never by giving the page a `moz-extension://` URL. Page CSP (`font-src`) blocks URLs but not bytes; verified on github.com.
 9. Every bundled font must have an open license, with its LICENSE copied next to its files and a credit in README.md. `bundled_test.cljs` checks the files and the license.
-10. **Commit messages follow Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`, …). release-please derives versions and the changelog from them. Never bump `version` in `package.json` or `manifest.json` by hand.
-11. Releases come only from `main` through the release PR. Never push tags or run `web-ext sign` yourself unless the user asks.
-12. GitHub Actions are pinned to full commit SHAs, with the tag in a comment. Use releases at least two weeks old, the same rule as npm dependencies (exact versions).
-13. The AMO store listing lives in `amo/listing.json`. Change it there, not on AMO.
+10. **Commit messages follow Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`, …), every commit, not just the first in a branch. release-please derives versions and the changelog from them. Never bump `version` in `package.json` or `manifest.json` by hand.
+11. **Every commit must be signed**; `main` rejects unsigned commits. The user's git config signs automatically (`commit.gpgsign`). Never pass `--no-gpg-sign` or change signing config. If signing fails, stop and tell the user. PRs are merged with merge commits, not rebase.
+12. Releases come only from `main` through the release PR. Never push tags or run `web-ext sign` yourself unless the user asks.
+13. GitHub Actions are pinned to full commit SHAs, with the tag in a comment. Use releases at least two weeks old, the same rule as npm dependencies (exact versions).
+14. The AMO store listing lives in `amo/listing.json`. Change it there, not on AMO.
 
 ## Gotchas
 
