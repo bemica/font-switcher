@@ -1,21 +1,21 @@
 <!doctype html>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Toolbar popup. Behaviour lives in src/main/font_switcher/popup.cljs;
      it shows exactly one of the three <section>s at a time. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Font Switcher</title>
+  <title>Reading Font Switcher</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <main>
-    <h1>Font Switcher</h1>
+    <h1>Reading Font Switcher</h1>
 
     <!-- Shown when the extension lacks permission to run on websites. -->
     <section id="no-access" hidden>
-      <p>Font Switcher needs access to websites to change their fonts.</p>
+      <p>Reading Font Switcher needs access to websites to change their fonts.</p>
       <button type="button" id="grant" class="primary">Grant access</button>
     </section>
 
@@ -31,7 +31,7 @@
       <input id="font" type="text" autocomplete="off" autocapitalize="off"
              spellcheck="false" placeholder="e.g. Georgia" enterkeyhint="done">
       <!-- Options are filled in from font-switcher.bundled/fonts. -->
-      <label for="bundled" class="secondary-label">Or pick a font that comes with Font Switcher</label>
+      <label for="bundled" class="secondary-label">Or pick an included font</label>
       <select id="bundled">
         <option value="">Choose a font…</option>
       </select>

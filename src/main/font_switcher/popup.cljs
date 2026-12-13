@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.popup
   "Toolbar popup (extension/popup/popup.html).
 
@@ -92,8 +92,8 @@
       :else              (show-status! :warn
                                        (str "⚠ “" font "” wasn't found on this page. "
                                             "Check the exact name in Font Book (macOS) "
-                                            "or Settings → Fonts (Windows), or pick a "
-                                            "font that comes with Font Switcher.")))))
+                                            "or Settings → Fonts (Windows), or pick an included "
+                                            "font from the list.")))))
 
 (defn- render-site! [^js status]
   (swap! state assoc :key (site/site-key (.-hostname status)))
@@ -105,7 +105,7 @@
 (defn- render-unavailable! [^js tab]
   (set! (.-textContent (by-id "unavailable-message"))
         (if (re-find #"^https?:" (or (.-url tab) ""))
-          (str "Font Switcher isn't running on this page yet. Reload the page "
+          (str "Reading Font Switcher isn't running on this page yet. Reload the page "
                "and try again. (Some pages, like Firefox's add-on store, "
                "can't be changed.)")
           "Fonts can't be changed on this page."))

@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 ;;
 ;; Build configuration. Three builds:
 ;;   :content  the content script, injected into every web page

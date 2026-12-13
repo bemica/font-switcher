@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.bundled
   "Catalog of the fonts shipped inside the extension. Pure data and lookups.
 
@@ -61,7 +61,7 @@
   "Family name our copy is registered under. It is distinct from the real name,
   so it never merges with an installed font or the page's own web font."
   [font]
-  (str "Font Switcher " (:family font)))
+  (str "Reading Font Switcher " (:family font)))
 
 (defn faces
   "One map per font file:

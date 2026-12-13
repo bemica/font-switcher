@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.content
   "Content script entry point. Firefox injects it into every page at
   document_start (see extension/manifest.json).

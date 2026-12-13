@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.webfonts
   "Registers bundled fonts (font-switcher.bundled) with the current page.
 
@@ -45,7 +45,7 @@
         (let [registration
               (-> (js/Promise.all (into-array (map #(add-face! family %) (bundled/faces font))))
                   (.catch (fn [error]
-                            (js/console.warn "Font Switcher: couldn't load bundled font"
+                            (js/console.warn "Reading Font Switcher: couldn't load bundled font"
                                              family error))))]
           (swap! registrations assoc family registration)
           registration))))

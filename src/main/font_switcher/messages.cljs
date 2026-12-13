@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.messages
   "The message protocol between the popup and a tab's content script, sent
   with browser.tabs.sendMessage / browser.runtime.onMessage.

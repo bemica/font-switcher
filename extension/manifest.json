@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Font Switcher",
+  "name": "Reading Font Switcher",
   "version": "0.1.0",
-  "description": "Read any website in any font installed on your system.",
+  "description": "Read any website in a font you choose: one installed on your device, or an included reading font like OpenDyslexic.",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"
@@ -14,7 +14,7 @@
     "<all_urls>"
   ],
   "action": {
-    "default_title": "Font Switcher",
+    "default_title": "Reading Font Switcher",
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg"
   },
@@ -37,7 +37,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "font-switcher@example.org",
+      "id": "reading-font-switcher@bemica.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [

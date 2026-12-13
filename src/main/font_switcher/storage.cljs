@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.storage
   "Thin wrappers around browser.storage.local, the single source of truth for
   per-site settings. All storage access goes through this namespace.

@@ -1,0 +1,13 @@
+{
+  "name": { "en-US": "Reading Font Switcher" },
+  "slug": "reading-font-switcher",
+  "summary": {
+    "en-US": "Read any website in a font you choose: one installed on your device, or an included reading font (OpenDyslexic, Atkinson Hyperlegible, Lexend, Literata). Remembered per site; works on Android."
+  },
+  "description": {
+    "en-US": "Reading Font Switcher changes the typeface of a website's body text, and nothing else. Layout, sizes, colours, headings, code blocks and icons stay as the site designed them. It works best on reading-focused sites like Substack, Medium and blogs.\n\n**How to use it**\n\n- Open the extension on a site and type the name of any font installed on your device, or pick one of the included fonts.\n- Your choice is remembered for that site and applied on every visit. Other sites are left alone.\n- **Reset site** brings back the site's own font.\n\n**Included fonts** (these work everywhere, including Android, where you can't install your own fonts):\n\n- **OpenDyslexic**: designed for some readers with dyslexia\n- **Atkinson Hyperlegible**: very distinct letter shapes, for low vision\n- **Lexend**: wide spacing, for easier reading\n- **Literata**: a serif made for long-form reading on screens\n\n**Privacy**: no data is collected or sent anywhere. Font choices stay in Firefox's local storage on your device, and the included fonts load from the extension itself.\n\nFree and open source (GPL). Source code, issues and contributions: https://github.com/bemica/reading-font-switcher"
+  },
+  "categories": { "firefox": ["appearance"], "android": ["appearance"] },
+  "homepage": { "en-US": "https://github.com/bemica/reading-font-switcher" },
+  "default_locale": "en-US"
+}

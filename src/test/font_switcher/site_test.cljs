@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.site-test
   (:require [cljs.test :refer [deftest is]]
             [font-switcher.site :as site]))

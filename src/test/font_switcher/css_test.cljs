@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.css-test
   (:require [cljs.test :refer [deftest is testing]]
             [clojure.string :as str]
@@ -53,8 +53,8 @@
 
 (deftest bundled-font-fallback-test
   (testing "bundled fonts get our copy as a fallback after the real name"
-    (is (= ["OpenDyslexic" "Font Switcher OpenDyslexic"] (css/font-families "OpenDyslexic")))
-    (is (= "\"literata\", \"Font Switcher Literata\", sans-serif"
+    (is (= ["OpenDyslexic" "Reading Font Switcher OpenDyslexic"] (css/font-families "OpenDyslexic")))
+    (is (= "\"literata\", \"Reading Font Switcher Literata\", sans-serif"
            (css/font-family-value "literata"))))
   (testing "other fonts are left alone"
     (is (= ["Georgia"] (css/font-families "Georgia")))

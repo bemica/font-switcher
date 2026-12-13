@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.css
   "Pure functions that turn a user-typed font name into the stylesheet the
   content script injects. No browser APIs live here, so everything in this
@@ -93,7 +93,7 @@
 (defn font-families
   "Family names to try, in order, for the user's choice `font-name`: the name
   itself (an installed font, or the page's own web font of that name), then,
-  if Font Switcher bundles that font, our copy."
+  if Reading Font Switcher bundles that font, our copy."
   [font-name]
   (if-let [font (bundled/find-font font-name)]
     [font-name (bundled/internal-family font)]

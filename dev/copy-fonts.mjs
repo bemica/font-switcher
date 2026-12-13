@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
 //
 // Copies the bundled fonts from the pinned @fontsource/* devDependencies into
 // extension/fonts/<id>/ (gitignored), together with each font's license.

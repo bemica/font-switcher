@@ -9,3 +9,5 @@ web-ext-artifacts/
 .DS_Store
 .clj-kondo/imports/
 extension/fonts/
+.amo-upload-uuid
+.web-extension-id

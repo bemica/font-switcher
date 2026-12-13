@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.bundled-test
   "Checks the bundled-font catalog against extension/fonts/, which `npm test`
   fills via dev/copy-fonts.mjs before running."
@@ -45,4 +45,4 @@
                 (bundled/faces (bundled/find-font "OpenDyslexic"))))))
 
 (deftest internal-family-test
-  (is (= "Font Switcher Literata" (bundled/internal-family (bundled/find-font "Literata")))))
+  (is (= "Reading Font Switcher Literata" (bundled/internal-family (bundled/find-font "Literata")))))

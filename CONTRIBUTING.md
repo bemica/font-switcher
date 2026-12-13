@@ -1,4 +1,4 @@
-# Contributing to Font Switcher
+# Contributing to Reading Font Switcher
 
 Thanks for helping. This guide covers setup, the dev loop, how the code fits together, testing and releasing. No browser-extension experience needed.
 
@@ -10,6 +10,7 @@ Thanks for helping. This guide covers setup, the dev loop, how the code fits tog
 | A JDK 21+ | the ClojureScript compiler runs on the JVM | `brew install openjdk` |
 | Firefox | to run the extension | — |
 | clj-kondo | linter (`npm run lint`) | `brew install borkdude/brew/clj-kondo` |
+| geckodriver | drives headless Firefox for `npm run check:css` | `brew install geckodriver` |
 
 Homebrew's `openjdk` is "keg-only", so it isn't on your `PATH` by default. Either follow the symlink instructions `brew info openjdk` prints, or add this to your shell profile:
 
@@ -30,7 +31,7 @@ npm install
 | `npm run dev` | Rebuilds on every save and opens a fresh Firefox with the extension loaded. Firefox reloads the extension automatically. |
 | `npm run dev:android` | The same, on an Android phone (see below). |
 | `npm test` | Unit tests for the pure namespaces, run under Node. |
-| `npm run check:css` | Renders a fixture page in headless Firefox using the real stylesheet. Writes `out/css-fixture.png`; every row must say PASS. |
+| `npm run check:css` | Renders a fixture page in headless Firefox with the real stylesheet and fails unless every case passes. Also saves `out/css-fixture.png`. |
 | `npm run lint` | `clj-kondo` (ClojureScript) and `web-ext lint` (manifest/extension rules). |
 | `npm run build` | Release build into `extension/js/` (also runs `npm run fonts`). |
 | `npm run fonts` | Copies the bundled fonts into `extension/fonts/`. It runs automatically before builds and tests. |
@@ -40,7 +41,7 @@ npm install
 
 ### Debugging
 
-- **Popup:** open `about:debugging#/runtime/this-firefox` → Font Switcher → **Inspect**. To stop the popup closing while you inspect it, use the ⋯ menu in the devtools and enable **Disable Popup Auto-Hide**.
+- **Popup:** open `about:debugging#/runtime/this-firefox` → Reading Font Switcher → **Inspect**. To stop the popup closing while you inspect it, use the ⋯ menu in the devtools and enable **Disable Popup Auto-Hide**.
 - **Content script:** open the page's normal devtools console. Content-script logs appear there.
 - `npm run dev` builds with `--debug`, which keeps readable names in the compiled JS.
 
@@ -55,13 +56,13 @@ npm install
    ```
    The variable must be `WEB_EXT_ADB_DEVICE`. `--android-device` is only an alias, and web-ext silently ignores `WEB_EXT_*` variables named after aliases.
    For Firefox Nightly, use `org.mozilla.fenix` as the APK.
-5. Open the popup from **⋮ → Extensions → Font Switcher**.
+5. Open the popup from **⋮ → Extensions → Reading Font Switcher**.
 
 Things that differ from desktop:
 
 - **No throwaway profile.** web-ext asks Firefox to start with a temporary profile, but Firefox for Android (release) ignores the request. The extension is installed temporarily into **your normal profile, alongside your tabs and other add-ons**, and is removed when Firefox restarts.
   - To keep your everyday browser out of it, install **Firefox Nightly** from the Play Store, enable remote debugging there, and use `WEB_EXT_FIREFOX_APK=org.mozilla.fenix`. Nightly is a separate app with its own data.
-- **Check that the install happened.** web-ext can stall after `You can connect to this Android device on TCP port …` without installing anything. If Font Switcher isn't listed under **⋮ → Extensions**, look in web-ext's output for an error.
+- **Check that the install happened.** web-ext can stall after `You can connect to this Android device on TCP port …` without installing anything. If Reading Font Switcher isn't listed under **⋮ → Extensions**, look in web-ext's output for an error.
 
 ## How it works
 
@@ -81,7 +82,7 @@ popup (popup.cljs)                         content script (content.cljs), one pe
   - It skips code and icon elements.
   - An `:not(#…)` trick raises its specificity so it beats most site styles.
 - **Bundled fonts.** Four open-licensed fonts ship in `extension/fonts/` because Android can't install fonts.
-  - The stylesheet asks for the typed name first, then our copy under a private name (`"Literata", "Font Switcher Literata", sans-serif`). An installed copy wins.
+  - The stylesheet asks for the typed name first, then our copy under a private name (`"Literata", "Reading Font Switcher Literata", sans-serif`). An installed copy wins.
   - `font-switcher.webfonts` fetches the files and registers them as raw bytes with `new FontFace(…)` + `document.fonts.add`. The page's Content-Security-Policy can't block bytes, only URLs.
   - Content scripts can only read the files because `manifest.json` lists them under `web_accessible_resources`.
 - **Font detection.** Firefox has no API that lists installed fonts. Instead, `font-switcher.detect` measures text on a canvas with and without the font. It runs inside the page, so it respects Firefox's font-visibility rules for that page.
@@ -105,7 +106,13 @@ popup (popup.cljs)                         content script (content.cljs), one pe
 | `src/main/font_switcher/content.cljs` | Content-script entry point. |
 | `src/main/font_switcher/popup.cljs` | Popup entry point. |
 | `src/test/` | `cljs.test` unit tests (files end in `_test.cljs`). |
-| `dev/` | The `check:css` fixture page and its render script. |
+| `dev/check-css.mjs`, `dev/css-fixture.html` | The `check:css` test and its fixture page. |
+| `dev/amo-metadata.mjs` | Builds the metadata sent to addons.mozilla.org on release. |
+| `amo/listing.json` | The addons.mozilla.org store listing: name, summary, description, categories. |
+| `.github/workflows/ci.yml` | CI: runs on every push and pull request. |
+| `.github/workflows/release.yml` | Release automation (release-please + store submission). |
+| `.github/actions/setup/` | Toolchain setup shared by both workflows. |
+| `release-please-config.json`, `.release-please-manifest.json` | release-please settings and the last released version. |
 
 ### Why not `shadow-cljs watch`?
 
@@ -132,13 +139,13 @@ Bundled fonts must be under an open license that allows redistribution, e.g. the
 
 ### Code style
 
-- Every source file starts with `;; SPDX-License-Identifier: GPL-3.0-or-later` (or the HTML/CSS/JS comment equivalent).
+- Every source file starts with `;; SPDX-License-Identifier: GPL-3.0-only` (or the HTML/CSS/JS comment equivalent).
 - Every namespace has a docstring saying what it owns; public functions have docstrings.
-- Pure logic goes in `css.cljs` or `site.cljs` (or a new pure namespace) and gets unit tests. Only `storage.cljs`, `content.cljs`, `popup.cljs` and `detect.cljs` touch browser APIs.
+- Pure logic goes in `css.cljs` or `site.cljs` (or a new pure namespace) and gets unit tests. Only `storage.cljs`, `content.cljs`, `popup.cljs`, `detect.cljs` and `webfonts.cljs` touch browser APIs.
 - Hint JS objects with `^js` so advanced compilation doesn't rename their properties. Check that the build reports `0 warnings`.
 - Any user input that ends up in CSS goes through `font-switcher.css/css-string`.
 - Keep the content script small, because it loads on every page. Avoid adding dependencies.
-- `npm test`, `npm run check:css` and `npm run lint` must all pass before you open a PR.
+- `npm test`, `npm run check:css` and `npm run lint` must all pass. CI runs them on every push and pull request.
 
 ### Manual test checklist
 
@@ -150,15 +157,69 @@ Run `npm run dev` and check:
 - [ ] Entering `x" } body{display:none` leaves the page intact.
 - [ ] **Reset site** restores the original font. Other sites are unaffected.
 - [ ] On `about:addons`, the popup says fonts can't be changed there.
+- [ ] Picking an included font from the dropdown applies it, including on Android.
 - [ ] On Android, the popup is usable at phone width.
+
+## Commit messages
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/). Release automation reads commit messages on `main` to choose the next version and write the changelog:
+
+| Message starts with | Means | Version bump |
+|---------------------|-------|--------------|
+| `feat: …` | a new user-facing feature | minor (1.2.0 → 1.3.0) |
+| `fix: …` | a user-facing bug fix | patch (1.2.0 → 1.2.1) |
+| `feat!: …`, or a `BREAKING CHANGE:` footer | a change that breaks existing behaviour | major (1.2.0 → 2.0.0) |
+| `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `build:` | everything else | none |
+
+When you squash-merge a pull request, its **title** becomes the commit message, so give the PR a conventional title.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push and pull request, on every branch: unit tests, build, lint, `check:css` and packaging. The packaged extension and the CSS screenshot are attached to each run as artifacts.
 
 ## Releasing
 
-1. Bump `version` in both `extension/manifest.json` and `package.json`.
-2. Run `npm run package`.
-3. Sign or publish through [addons.mozilla.org](https://addons.mozilla.org/developers/). Choose **unlisted** for self-distribution or **listed** for the public store. To sign from the command line, use `npx web-ext sign --channel unlisted` with AMO API keys.
-4. AMO requires the source code for compiled extensions. Upload a `git archive` zip of the tagged commit, with these reviewer notes: *"Install Node 20+ and a JDK 21+, then run `npm ci && npm run build`. The output is `extension/js/`."*
+Releases are automated, and they only ever come from `main`:
+
+1. Every push to `main` makes [release-please](https://github.com/googleapis/release-please) open or update a pull request titled **chore(main): release X.Y.Z**. It bumps the version in `package.json` and `extension/manifest.json` and adds the new commits to `CHANGELOG.md`. Don't bump versions by hand.
+2. When you're ready to release, **merge that pull request**. release-please then tags the merge commit (`vX.Y.Z`) and creates a GitHub Release.
+3. The `publish` job then runs on that exact tagged commit:
+   - It checks that the version matches the tag.
+   - It runs the tests, lint and `check:css`.
+   - It submits the build, the source code and the listing to addons.mozilla.org (AMO) on the public, **listed** channel.
+   - It attaches the packaged extension and source code to the GitHub Release.
+4. AMO reviews the submission. That can take from minutes to days. The new version goes live, and reaches users through Firefox's automatic updates, once approved.
+
+The AMO store page (name, summary, description, categories) is defined in `amo/listing.json` and sent with every release. Edit it there, not on the AMO website, or the next release will overwrite your edits.
+
+AMO requires the source code of compiled extensions. The release uploads a `git archive` of the tagged commit; reviewers rebuild it with `npm ci && npm run build` (Node 20+ and a JDK 21+), whose output is `extension/js/` and `extension/fonts/`.
+
+### One-time setup
+
+1. **AMO account:** sign in at [addons.mozilla.org/developers](https://addons.mozilla.org/developers/) with a Mozilla account and accept the developer agreement. Your profile's **display name** is shown publicly as the author, and it can be a pseudonym.
+2. **API credentials:** generate them at [Manage API Keys](https://addons.mozilla.org/developers/addon/api/key/).
+3. **GitHub secrets:** in the repository, go to **Settings → Secrets and variables → Actions** and add:
+   - `AMO_JWT_ISSUER`, the "JWT issuer"
+   - `AMO_JWT_SECRET`, the "JWT secret"
+4. **Let release-please open pull requests:** under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests**.
+5. **Recommended:** protect `main` under **Settings → Branches**, so changes arrive through pull requests.
+   - Pull requests opened by GitHub Actions (release-please's) don't trigger CI. If you make CI a *required* check, the release PR can't be merged without an override.
+   - The `publish` job re-runs every check before submitting, so the release PR doesn't need CI.
+
+The first release creates the add-on on AMO from `amo/listing.json`. After that, each release adds a new version.
+
+### If the store submission fails
+
+The GitHub Release and tag still exist. Fix the problem on `main` with a `fix:` commit; the next release will carry it. To resubmit the same version by hand, check out the tag and run:
+
+```sh
+npm ci && npm run package
+git archive --format=zip --output=web-ext-artifacts/source-code.zip HEAD
+node dev/amo-metadata.mjs > amo-metadata.json
+WEB_EXT_API_KEY=… WEB_EXT_API_SECRET=… npx web-ext sign --channel listed \
+  --amo-metadata amo-metadata.json --upload-source-code web-ext-artifacts/source-code.zip --approval-timeout 0
+```
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [GPL-3.0-or-later](LICENSE).
+By contributing, you agree that your contributions are licensed under the [GPL-3.0-only](LICENSE).

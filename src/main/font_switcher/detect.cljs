@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-or-later
+;; SPDX-License-Identifier: GPL-3.0-only
 (ns font-switcher.detect
   "Checks whether a font is usable on the current page.
 
@@ -60,7 +60,7 @@
 
 (defn check-available
   "Promise of true when the page can render `font-name`: as an installed font,
-  as the page's own web font of that name, or as Font Switcher's bundled copy.
+  as the page's own web font of that name, or as Reading Font Switcher's bundled copy.
   Measures exactly the family list the stylesheet uses. Bundled fonts must
   already be registered (font-switcher.webfonts/ensure-registered!)."
   [font-name]
