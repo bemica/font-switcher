@@ -23,9 +23,12 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: CSS check (headless Firefox)
-        run: npm run check:css
-        env:
-          GECKODRIVER: ${{ env.GECKOWEBDRIVER }}/geckodriver
+        # GitHub's Ubuntu runners have geckodriver in the folder named by the
+        # machine's $GECKOWEBDRIVER variable. Read it in the shell: the
+        # ${{ env }} context only sees variables the workflow itself defines.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ]; then export GECKODRIVER="$GECKOWEBDRIVER/geckodriver"; fi
+          npm run check:css
       - name: Package
         run: npm run package
 

@@ -30,7 +30,7 @@ writeFileSync(page, readFileSync("dev/css-fixture.html", "utf8").replace("/*FONT
 const port = await new Promise(done => {
   const server = createServer().listen(0, () => { const { port } = server.address(); server.close(() => done(port)); });
 });
-const driver = spawn(process.env.GECKODRIVER ?? "geckodriver", ["--port", String(port)], { stdio: "ignore" });
+const driver = spawn(process.env.GECKODRIVER || "geckodriver", ["--port", String(port)], { stdio: "ignore" });
 const base = `http://127.0.0.1:${port}`;
 const call = async (method, path, body) => {
   const response = await fetch(base + path, {
