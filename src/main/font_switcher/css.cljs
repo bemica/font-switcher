@@ -6,7 +6,8 @@
 
   Invariant: the injected CSS only ever sets `font-family`. Size, weight,
   spacing and colour stay exactly as the site styled them."
-  (:require [clojure.string :as str]))
+  (:require [clojure.string :as str]
+            [font-switcher.bundled :as bundled]))
 
 ;; ---------------------------------------------------------------------------
 ;; Which elements we touch
@@ -89,10 +90,24 @@
   (str text-selector specificity-boost ",\n"
        text-selector " :not(" excluded-selector ")" specificity-boost))
 
+(defn font-families
+  "Family names to try, in order, for the user's choice `font-name`: the name
+  itself (an installed font, or the page's own web font of that name), then,
+  if Font Switcher bundles that font, our copy."
+  [font-name]
+  (if-let [font (bundled/find-font font-name)]
+    [font-name (bundled/internal-family font)]
+    [font-name]))
+
+(defn family-list
+  "`font-families` as CSS: quoted and comma-separated, without a generic."
+  [font-name]
+  (str/join ", " (map css-string (font-families font-name))))
+
 (defn font-family-value
   "The `font-family` value for `font-name`, with a generic fallback."
   [font-name]
-  (str (css-string font-name) ", sans-serif"))
+  (str (family-list font-name) ", sans-serif"))
 
 (defn font-css
   "Complete stylesheet text that re-fonts a page's body text in `font-name`."

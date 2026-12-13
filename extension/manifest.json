@@ -18,6 +18,12 @@
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
   "content_scripts": [
     {
       "matches": [

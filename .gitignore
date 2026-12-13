@@ -8,3 +8,4 @@ extension/js/
 web-ext-artifacts/
 .DS_Store
 .clj-kondo/imports/
+extension/fonts/

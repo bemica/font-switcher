@@ -6,18 +6,23 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('extension/js', {recursive: true, force: true})\"",
-    "build": "npm run clean && shadow-cljs release content popup",
-    "build:debug": "shadow-cljs release content popup --debug",
+    "fonts": "node dev/copy-fonts.mjs",
+    "build": "npm run clean && npm run fonts && shadow-cljs release content popup",
+    "build:debug": "npm run fonts && shadow-cljs release content popup --debug",
     "watch:cljs": "chokidar \"src/main/**/*.cljs\" --initial -c \"npm run build:debug\"",
     "dev": "run-p watch:cljs \"web-ext:run -- --start-url https://substack.com\"",
     "dev:android": "run-p watch:cljs \"web-ext:run -- -t firefox-android\"",
     "web-ext:run": "web-ext run",
-    "test": "shadow-cljs compile test && node out/test.js",
+    "test": "npm run fonts && shadow-cljs compile test && node out/test.js",
+    "check:css": "shadow-cljs compile test && node dev/render-css-fixture.mjs",
     "lint": "clj-kondo --lint src && web-ext lint",
-    "package": "npm run build && web-ext build --overwrite-dest",
-    "check:css": "shadow-cljs compile test && node dev/render-css-fixture.mjs"
+    "package": "npm run build && web-ext build --overwrite-dest"
   },
   "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "5.3.0",
+    "@fontsource/lexend": "5.3.0",
+    "@fontsource/literata": "5.3.0",
+    "@fontsource/opendyslexic": "5.3.0",
     "chokidar-cli": "3.0.0",
     "npm-run-all2": "9.0.4",
     "shadow-cljs": "3.5.14",

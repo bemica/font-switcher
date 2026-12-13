@@ -33,35 +33,37 @@
   3000)
 
 (defn- load-page-font
-  "Promise that resolves once any @font-face the page declares for `quoted`
-  (a CSS-quoted family name) has loaded, or after a timeout. It never rejects.
-  For a font that only exists on the system it resolves immediately."
-  [quoted]
+  "Promise that resolves once any @font-face the page declares for `families`
+  (a CSS family list, see font-switcher.css/family-list) has loaded, or after a
+  timeout. It never rejects. For system-only fonts it resolves immediately."
+  [families]
   (js/Promise.
    (fn [resolve _reject]
      (js/setTimeout resolve page-font-timeout-ms)
      (try
-       (-> (.load (.-fonts js/document) (str "72px " quoted))
+       (-> (.load (.-fonts js/document) (str "72px " families))
            (.then resolve resolve))
        (catch :default _ (resolve))))))
 
 (defn- measurably-different?
-  "True when `quoted` renders at a different width from at least one generic
-  family, i.e. the page has a font by that name."
-  [quoted]
+  "True when `families` renders at a different width from at least one generic
+  family, i.e. the page has at least one of those fonts."
+  [families]
   (let [^js canvas (.createElement js/document "canvas")
         ^js ctx    (.getContext canvas "2d")]
     (boolean
      (when ctx
        (some (fn [generic]
                (not= (text-width ctx (str "72px " generic))
-                     (text-width ctx (str "72px " quoted ", " generic))))
+                     (text-width ctx (str "72px " families ", " generic))))
              generic-families)))))
 
 (defn check-available
-  "Promise of true when the page can render `font-name`, whether as an
-  installed font or as the page's own web font of that name."
+  "Promise of true when the page can render `font-name`: as an installed font,
+  as the page's own web font of that name, or as Font Switcher's bundled copy.
+  Measures exactly the family list the stylesheet uses. Bundled fonts must
+  already be registered (font-switcher.webfonts/ensure-registered!)."
   [font-name]
-  (let [quoted (css/css-string font-name)]
-    (-> (load-page-font quoted)
-        (.then #(measurably-different? quoted)))))
+  (let [families (css/family-list font-name)]
+    (-> (load-page-font families)
+        (.then #(measurably-different? families)))))

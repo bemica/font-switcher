@@ -12,11 +12,24 @@ Works in Firefox on desktop (Windows, macOS, Linux) and Android.
 2. Open Font Switcher:
    - **Desktop:** click the toolbar button.
    - **Android:** tap ⋮ → **Extensions** → **Font Switcher**.
-3. Type the name of a font you have installed, e.g. `Iowan Old Style`, and press **Apply**.
+3. Either type the name of a font you have installed, e.g. `Iowan Old Style`, and press **Apply**, or pick one of the fonts that come with Font Switcher from the dropdown.
 
 The page changes immediately. Font Switcher remembers your choice for that site (`medium.com`, `example.substack.com`, …) and applies it on every visit. Other sites are left alone until you pick a font for them.
 
 **Reset site** returns the site to its own font.
+
+### Fonts included with Font Switcher
+
+These four fonts ship inside the extension, so they work everywhere, including on Android:
+
+| Font | Good for |
+|------|----------|
+| **OpenDyslexic** | Some readers with dyslexia; letters are weighted at the bottom. |
+| **Atkinson Hyperlegible** | Low vision; very distinct letter shapes (I l 1, O 0). |
+| **Lexend** | Easy reading; wide letter spacing. |
+| **Literata** | Long-form reading; a serif designed for screens. |
+
+If you also have one of these installed, your installed copy is used. The included copies cover Latin-alphabet languages (English and most European languages). Text in other scripts keeps the site's font.
 
 ### Finding the exact font name
 
@@ -27,7 +40,7 @@ Firefox can't list your installed fonts, so you type the name yourself. Use the 
 | macOS   | **Font Book**: the name in the sidebar, e.g. `Iowan Old Style`, not `Iowan Old Style Roman`. |
 | Windows | **Settings → Personalization → Fonts**: the name above each preview. |
 | Linux   | Run `fc-list : family` in a terminal. |
-| Android | Only the fonts that ship with the phone are available, usually `Roboto`, `Noto Serif`, `Noto Sans` and `Droid Serif`. Android doesn't let apps use fonts you download. |
+| Android | Only the fonts built into the phone, e.g. `Roboto`, `Noto Serif`, `Source Sans Pro`, `Cutive Mono` and `Coming Soon` (it varies by phone). Android doesn't let apps use fonts you download, so for anything else use the fonts that come with Font Switcher. |
 
 After you press **Apply**, the popup tells you whether it found the font:
 
@@ -65,8 +78,17 @@ If ordinary body text on a site stays unchanged, please open an issue with the l
 
 ## Privacy
 
-Font Switcher collects nothing and sends nothing anywhere. Your font choices are stored only in Firefox's local extension storage on your device.
+Font Switcher collects nothing and sends nothing anywhere. Your font choices are stored only in Firefox's local extension storage on your device. The included fonts load from the extension itself, never from the internet.
 
 ## License
 
 Font Switcher is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The included fonts are not part of the GPL code. Each is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/), and its license ships next to the font files in the extension (`fonts/<name>/LICENSE`):
+
+- **OpenDyslexic** by Abbie Gonzalez
+- **Atkinson Hyperlegible** by the Braille Institute of America, Inc.
+- **Lexend** by The Lexend Project Authors
+- **Literata** by The Literata Project Authors
+
+They are packaged by [Fontsource](https://fontsource.org/).

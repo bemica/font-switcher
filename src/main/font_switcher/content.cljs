@@ -6,15 +6,28 @@
   It owns exactly one thing on the page: a <style id=\"font-switcher-style\">
   element. The element is present when the site has a stored font and absent
   otherwise. It reacts to storage changes, so the popup never talks to the page
-  directly to apply a font; it only writes storage."
-  (:require [font-switcher.css :as css]
+  directly to apply a font; it only writes storage.
+
+  For bundled fonts it also registers the font's files with the page
+  (font-switcher.webfonts). That adds fonts to document.fonts, not elements."
+  (:require [font-switcher.bundled :as bundled]
+            [font-switcher.css :as css]
             [font-switcher.detect :as detect]
             [font-switcher.messages :as messages]
             [font-switcher.site :as site]
-            [font-switcher.storage :as storage]))
+            [font-switcher.storage :as storage]
+            [font-switcher.webfonts :as webfonts]))
 
 (defn- style-element []
   (.getElementById js/document css/style-element-id))
+
+(defn- ensure-font-ready!
+  "Promise that resolves when `font` can be measured and rendered: right away
+  for ordinary fonts, after registering the files for bundled ones."
+  [font]
+  (if-let [bundled-font (bundled/find-font font)]
+    (webfonts/ensure-registered! bundled-font)
+    (js/Promise.resolve nil)))
 
 (defn- apply-font!
   "Injects (or updates) our <style> for `font`; removes it when `font` is nil."
@@ -23,6 +36,7 @@
     (let [^js el (or (style-element)
                      (doto (.createElement js/document "style")
                        (set! -id css/style-element-id)))]
+      (ensure-font-ready! font)
       ;; textContent, never innerHTML: the CSS is text, not markup.
       (set! (.-textContent el) (css/font-css font))
       (when-not (.-isConnected el)
@@ -35,7 +49,9 @@
   [key]
   (-> (storage/get-font key)
       (.then (fn [font]
-               (-> (if font (detect/check-available font) (js/Promise.resolve nil))
+               (-> (if font
+                     (.then (ensure-font-ready! font) #(detect/check-available font))
+                     (js/Promise.resolve nil))
                    (.then (fn [detected]
                             #js {:hostname (.-hostname js/location)
                                  :font     font

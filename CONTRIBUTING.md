@@ -32,7 +32,8 @@ npm install
 | `npm test` | Unit tests for the pure namespaces, run under Node. |
 | `npm run check:css` | Renders a fixture page in headless Firefox using the real stylesheet. Writes `out/css-fixture.png`; every row must say PASS. |
 | `npm run lint` | `clj-kondo` (ClojureScript) and `web-ext lint` (manifest/extension rules). |
-| `npm run build` | Release build into `extension/js/`. |
+| `npm run build` | Release build into `extension/js/` (also runs `npm run fonts`). |
+| `npm run fonts` | Copies the bundled fonts into `extension/fonts/`. It runs automatically before builds and tests. |
 | `npm run package` | Build, then zip `extension/` into `web-ext-artifacts/`. |
 
 **Faster rebuilds:** run `npx shadow-cljs server` in a second terminal. The build commands then reuse that warm JVM, and a rebuild takes a few seconds instead of about 20.
@@ -79,6 +80,10 @@ popup (popup.cljs)                         content script (content.cljs), one pe
   - It applies to `p, li, blockquote, figcaption, dt, dd, td, th` and their descendants.
   - It skips code and icon elements.
   - An `:not(#…)` trick raises its specificity so it beats most site styles.
+- **Bundled fonts.** Four open-licensed fonts ship in `extension/fonts/` because Android can't install fonts.
+  - The stylesheet asks for the typed name first, then our copy under a private name (`"Literata", "Font Switcher Literata", sans-serif`). An installed copy wins.
+  - `font-switcher.webfonts` fetches the files and registers them as raw bytes with `new FontFace(…)` + `document.fonts.add`. The page's Content-Security-Policy can't block bytes, only URLs.
+  - Content scripts can only read the files because `manifest.json` lists them under `web_accessible_resources`.
 - **Font detection.** Firefox has no API that lists installed fonts. Instead, `font-switcher.detect` measures text on a canvas with and without the font. It runs inside the page, so it respects Firefox's font-visibility rules for that page.
   - A page's own `@font-face` of the same name (Medium ships `OpenDyslexic`) shadows the system font. It also measures as the fallback until it has downloaded.
   - So detection first calls `document.fonts.load(...)`, with a 3 s timeout, and only then measures.
@@ -94,6 +99,9 @@ popup (popup.cljs)                         content script (content.cljs), one pe
 | `src/main/font_switcher/messages.cljs` | The popup ↔ content-script message format. |
 | `src/main/font_switcher/storage.cljs` | All `browser.storage` access. |
 | `src/main/font_switcher/detect.cljs` | Canvas-based font detection. |
+| `src/main/font_switcher/bundled.cljs` | **Pure.** Catalog of bundled fonts (names, files, weights, character ranges). |
+| `src/main/font_switcher/webfonts.cljs` | Registers bundled fonts with a page. |
+| `dev/copy-fonts.mjs` | Copies bundled fonts from the `@fontsource/*` devDependencies into `extension/fonts/` (gitignored). |
 | `src/main/font_switcher/content.cljs` | Content-script entry point. |
 | `src/main/font_switcher/popup.cljs` | Popup entry point. |
 | `src/test/` | `cljs.test` unit tests (files end in `_test.cljs`). |
@@ -110,6 +118,17 @@ shadow-cljs development builds load code with `eval`. Firefox forbids `eval` in 
 1. Edit `text-elements` or `excluded-elements` in `css.cljs`.
 2. Add a case to `dev/css-fixture.html`: an element with an `id`, and its expected font in the `expect` table.
 3. Run `npm run check:css` and confirm every row says PASS.
+
+### Adding a bundled font
+
+Bundled fonts must be under an open license that allows redistribution, e.g. the SIL OFL.
+
+1. `npm install --save-dev --save-exact @fontsource/<id>@<version>`. Pick a version at least two weeks old.
+2. Add an entry to `fonts` in `src/main/font_switcher/bundled.cljs`. Check the package's `files/` folder for which subsets, weights and styles exist, and its `unicode.json` for the character ranges.
+3. Credit the font in README.md.
+4. Run `npm test`. `bundled_test.cljs` fails if the catalog and the copied files don't match exactly.
+
+`dev/copy-fonts.mjs` copies weights 400 and 700, normal and italic, in the `latin` and `latin-ext` subsets. To ship anything else, change both the script and the catalog.
 
 ### Code style
 

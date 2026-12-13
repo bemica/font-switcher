@@ -30,6 +30,11 @@
       <label for="font">Font name</label>
       <input id="font" type="text" autocomplete="off" autocapitalize="off"
              spellcheck="false" placeholder="e.g. Georgia" enterkeyhint="done">
+      <!-- Options are filled in from font-switcher.bundled/fonts. -->
+      <label for="bundled" class="secondary-label">Or pick a font that comes with Font Switcher</label>
+      <select id="bundled">
+        <option value="">Choose a font…</option>
+      </select>
       <div class="actions">
         <button type="submit" class="primary">Apply</button>
         <button type="button" id="reset">Reset site</button>

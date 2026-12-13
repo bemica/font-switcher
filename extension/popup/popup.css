@@ -45,13 +45,15 @@ p { margin: 0 0 0.75rem; }
 
 label { display: block; margin-bottom: 0.25rem; font-weight: 600; }
 
-input, button {
+.secondary-label { margin-top: 0.75rem; font-weight: normal; color: var(--muted); }
+
+input, select, button {
   font: inherit;
   min-height: 2.5rem;     /* comfortable touch target on Android */
   border-radius: 6px;
 }
 
-input {
+input, select {
   width: 100%;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);

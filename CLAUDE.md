@@ -20,18 +20,23 @@ The JDK is Homebrew keg-only. Prefix commands with `export PATH="/opt/homebrew/o
   - `storage.cljs`: the only `browser.storage` access.
   - `messages.cljs`: the popup ↔ content-script protocol. There is one message, `get-status`.
   - `detect.cljs`: canvas width-comparison font detection.
+  - `bundled.cljs`: **pure**, the catalog of fonts shipped in `extension/fonts/`.
+  - `webfonts.cljs`: registers bundled fonts with a page (`FontFace` from bytes + `document.fonts.add`).
   - `content.cljs`, `popup.cljs`: entry points (`init`).
 - Data flow: the popup writes `storage.local["site:<host>"] = {font}`. Content scripts listen to `storage.onChanged` and add, update or remove `<style id="font-switcher-style">`. There is no background script.
+- Bundled fonts: if the stored name matches `bundled/find-font`, the stylesheet falls back to `"Font Switcher <Family>"`, and the content script registers those files first. Font files come from pinned `@fontsource/*` devDependencies via `dev/copy-fonts.mjs` (gitignored output; run automatically by `build`, `build:debug` and `test`).
 
 ## Invariants (don't break these)
 
 1. The injected CSS sets **only `font-family`**. Never touch size, weight, spacing, colour or layout.
 2. Every user string interpolated into CSS goes through `font-switcher.css/css-string`. Keep `css-string-injection-test` passing.
 3. The content script inserts exactly one element, the `<style>`, using `textContent`, never `innerHTML`.
-4. No background script, and no new permissions beyond `storage` + `<all_urls>`, without discussing it with the user. AMO reviews permissions.
+4. No background script, and no new permissions beyond `storage` + `<all_urls>` (plus `web_accessible_resources` for `fonts/*`), without discussing it with the user. AMO reviews permissions.
 5. Font detection runs in the content script (the page context), not the popup. Firefox's font-visibility rules differ per page.
 6. Storage keys come from `font-switcher.site/site-key` in both scripts. Values are objects (`{font: …}`), so future settings can be added.
-7. The content script loads on every page. Keep it small, and add no runtime dependencies.
+7. The content script loads on every page. Keep it small, and add no runtime dependencies. Bundled font files are fetched only on sites where that font is chosen.
+8. Bundled fonts are registered from bytes, never by giving the page a `moz-extension://` URL. Page CSP (`font-src`) blocks URLs but not bytes; verified on github.com.
+9. Every bundled font must have an open license, with its LICENSE copied next to its files and a credit in README.md. `bundled_test.cljs` checks the files and the license.
 
 ## Gotchas
 
@@ -46,7 +51,7 @@ The JDK is Homebrew keg-only. Prefix commands with `export PATH="/opt/homebrew/o
 
 1. `npm test && npm run lint && npm run build` all pass with 0 warnings.
 2. For CSS or selector changes, also run `npm run check:css` and read `out/css-fixture.png`. Add a fixture case for new behaviour.
-3. Anything that needs a real page (popup, storage, detection) can't be automated here yet. Tell the user which items from the manual checklist in CONTRIBUTING.md to run.
+3. Anything that needs a real page (popup, storage, detection) isn't automated in the repo yet. Tell the user which items from the manual checklist in CONTRIBUTING.md to run.
 
 ## Conventions
 

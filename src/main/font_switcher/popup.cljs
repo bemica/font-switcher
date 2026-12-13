@@ -12,7 +12,8 @@
   Applying or resetting only writes storage. The content script(s) see the
   change and restyle the page; the popup then re-asks for status to show
   whether the font was detected."
-  (:require [font-switcher.css :as css]
+  (:require [font-switcher.bundled :as bundled]
+            [font-switcher.css :as css]
             [font-switcher.messages :as messages]
             [font-switcher.site :as site]
             [font-switcher.storage :as storage]
@@ -38,6 +39,23 @@
 (defn- show-section! [id]
   (doseq [section sections]
     (set! (.-hidden (by-id section)) (not= section id))))
+
+(defn- show-font!
+  "Shows `font` (or nothing) in the text field, and selects it in the bundled
+  fonts dropdown when it is one of them."
+  [font]
+  (set! (.-value (by-id "font")) (or font ""))
+  (set! (.-value (by-id "bundled")) (or (:family (bundled/find-font font)) "")))
+
+(defn- fill-bundled-options!
+  "Adds one <option> per bundled font to the dropdown."
+  []
+  (let [select (by-id "bundled")]
+    (doseq [{:keys [family]} bundled/fonts]
+      (let [option (.createElement js/document "option")]
+        (set! (.-value option) family)
+        (set! (.-textContent option) family)
+        (.appendChild select option)))))
 
 (defn- show-status!
   "Sets the status line. `kind` is :ok, :warn or nil (neutral)."
@@ -74,12 +92,13 @@
       :else              (show-status! :warn
                                        (str "⚠ “" font "” wasn't found on this page. "
                                             "Check the exact name in Font Book (macOS) "
-                                            "or Settings → Fonts (Windows).")))))
+                                            "or Settings → Fonts (Windows), or pick a "
+                                            "font that comes with Font Switcher.")))))
 
 (defn- render-site! [^js status]
   (swap! state assoc :key (site/site-key (.-hostname status)))
   (set! (.-textContent (by-id "site")) (site/display-host (.-hostname status)))
-  (set! (.-value (by-id "font")) (or (.-font status) ""))
+  (show-font! (.-font status))
   (render-detection! status)
   (show-section! "font-form"))
 
@@ -112,16 +131,29 @@
 
 (defn- reset-site! []
   (js-await [_ (storage/remove-site! (:key @state))]
-    (set! (.-value (by-id "font")) "")
+    (show-font! nil)
     (show-status! nil "Showing the site's own font.")))
 
-(defn- apply-font! [^js event]
-  (.preventDefault event)
-  (if-let [font (css/normalize-font-name (.-value (by-id "font")))]
+(defn- save-font!
+  "Stores `text` (as typed or picked) as this site's font, or resets the site
+  when it is blank."
+  [text]
+  (if-let [font (css/normalize-font-name text)]
     (js-await [_ (storage/set-font! (:key @state) font)]
-      (set! (.-value (by-id "font")) font)
+      (show-font! font)
       (refresh-detection!))
     (reset-site!)))
+
+(defn- on-submit! [^js event]
+  (.preventDefault event)
+  (save-font! (.-value (by-id "font"))))
+
+(defn- on-pick-bundled!
+  "Picking a bundled font applies it straight away."
+  []
+  (let [family (.-value (by-id "bundled"))]
+    (when (seq family)
+      (save-font! family))))
 
 (defn- grant-access! []
   ;; permissions.request must run directly inside the click handler.
@@ -129,7 +161,9 @@
     (when granted? (load!))))
 
 (defn init []
-  (.addEventListener (by-id "font-form") "submit" apply-font!)
+  (fill-bundled-options!)
+  (.addEventListener (by-id "font-form") "submit" on-submit!)
+  (.addEventListener (by-id "bundled") "change" on-pick-bundled!)
   (.addEventListener (by-id "reset") "click" reset-site!)
   (.addEventListener (by-id "grant") "click" grant-access!)
   (load!))

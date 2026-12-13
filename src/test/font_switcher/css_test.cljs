@@ -50,3 +50,12 @@
       (is (str/includes? sheet "pre, pre *"))
       (is (str/includes? sheet "code, code *")))
     (is (str/includes? sheet css/specificity-boost))))
+
+(deftest bundled-font-fallback-test
+  (testing "bundled fonts get our copy as a fallback after the real name"
+    (is (= ["OpenDyslexic" "Font Switcher OpenDyslexic"] (css/font-families "OpenDyslexic")))
+    (is (= "\"literata\", \"Font Switcher Literata\", sans-serif"
+           (css/font-family-value "literata"))))
+  (testing "other fonts are left alone"
+    (is (= ["Georgia"] (css/font-families "Georgia")))
+    (is (= "\"Georgia\", sans-serif" (css/font-family-value "Georgia")))))
