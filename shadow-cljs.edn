@@ -1,0 +1,35 @@
+;; SPDX-License-Identifier: GPL-3.0-or-later
+;;
+;; Build configuration. Three builds:
+;;   :content  the content script, injected into every web page
+;;   :popup    the toolbar popup UI
+;;   :test     unit tests for the pure namespaces, run under Node
+;;
+;; Content and popup run in separate JavaScript contexts, so each is a
+;; standalone bundle. We always ship `release` builds (see CLAUDE.md:
+;; shadow-cljs `watch` builds rely on eval, which Firefox's MV3 extension
+;; CSP forbids).
+{:source-paths ["src/main" "src/test"]
+
+ :dependencies []
+
+ :builds
+ {:content
+  {:target           :browser
+   :output-dir       "extension/js/content"
+   :asset-path       "/js/content"
+   :modules          {:content {:init-fn font-switcher.content/init}}
+   :compiler-options {:infer-externs :auto}}
+
+  :popup
+  {:target           :browser
+   :output-dir       "extension/js/popup"
+   :asset-path       "/js/popup"
+   :modules          {:popup {:init-fn font-switcher.popup/init}}
+   :compiler-options {:infer-externs :auto}}
+
+  :test
+  {:target    :node-test
+   :output-to "out/test.js"
+   :ns-regexp "-test$"
+   :autorun   false}}}

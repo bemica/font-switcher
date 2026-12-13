@@ -1,0 +1,10 @@
+node_modules/
+.shadow-cljs/
+.cpcache/
+.clj-kondo/.cache/
+.lsp/
+out/
+extension/js/
+web-ext-artifacts/
+.DS_Store
+.clj-kondo/imports/

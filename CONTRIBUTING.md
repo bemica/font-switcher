@@ -1,0 +1,135 @@
+# Contributing to Font Switcher
+
+Thanks for helping. This guide covers setup, the dev loop, how the code fits together, testing and releasing. No browser-extension experience needed.
+
+## Prerequisites
+
+| Tool | Why | macOS (Homebrew) |
+|------|-----|------------------|
+| Node.js 20+ | runs shadow-cljs, web-ext and the tests | `brew install node` |
+| A JDK 21+ | the ClojureScript compiler runs on the JVM | `brew install openjdk` |
+| Firefox | to run the extension | — |
+| clj-kondo | linter (`npm run lint`) | `brew install borkdude/brew/clj-kondo` |
+
+Homebrew's `openjdk` is "keg-only", so it isn't on your `PATH` by default. Either follow the symlink instructions `brew info openjdk` prints, or add this to your shell profile:
+
+```sh
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+```
+
+Then:
+
+```sh
+npm install
+```
+
+## Everyday commands
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Rebuilds on every save and opens a fresh Firefox with the extension loaded. Firefox reloads the extension automatically. |
+| `npm run dev:android` | The same, on an Android phone (see below). |
+| `npm test` | Unit tests for the pure namespaces, run under Node. |
+| `npm run check:css` | Renders a fixture page in headless Firefox using the real stylesheet. Writes `out/css-fixture.png`; every row must say PASS. |
+| `npm run lint` | `clj-kondo` (ClojureScript) and `web-ext lint` (manifest/extension rules). |
+| `npm run build` | Release build into `extension/js/`. |
+| `npm run package` | Build, then zip `extension/` into `web-ext-artifacts/`. |
+
+**Faster rebuilds:** run `npx shadow-cljs server` in a second terminal. The build commands then reuse that warm JVM, and a rebuild takes a few seconds instead of about 20.
+
+### Debugging
+
+- **Popup:** open `about:debugging#/runtime/this-firefox` → Font Switcher → **Inspect**. To stop the popup closing while you inspect it, use the ⋯ menu in the devtools and enable **Disable Popup Auto-Hide**.
+- **Content script:** open the page's normal devtools console. Content-script logs appear there.
+- `npm run dev` builds with `--debug`, which keeps readable names in the compiled JS.
+
+### Running on Android
+
+1. On the phone, enable **Developer options → USB debugging**.
+2. In Firefox for Android, enable **Settings → Remote debugging via USB**.
+3. Install `adb` (`brew install android-platform-tools`), connect the phone and run `adb devices` to get its ID.
+4. Run:
+   ```sh
+   WEB_EXT_ANDROID_DEVICE=<id> WEB_EXT_FIREFOX_APK=org.mozilla.firefox npm run dev:android
+   ```
+   For Firefox Nightly, use `org.mozilla.fenix` as the APK.
+
+## How it works
+
+The extension is a folder (`extension/`) that Firefox loads directly. It has two scripts, both written in ClojureScript and compiled by shadow-cljs:
+
+```
+popup (popup.cljs)                         content script (content.cljs), one per tab
+  ├─ asks content script for status ─────▶ replies {hostname, font, detected}
+  ├─ writes storage.local "site:<host>" ──┐
+  └─ "Reset" removes the key              └▶ storage.onChanged → add/update/remove <style>
+```
+
+- **storage.local is the single source of truth.** The popup only writes settings. Every content script listens for changes, so all open tabs of a site update together. There is no background script.
+- **The content script** runs on every page at `document_start`. If the site has a stored font, it inserts one `<style id="font-switcher-style">` element. That is the only thing it ever adds to a page.
+- **The stylesheet** (built by `font-switcher.css/font-css`) sets only `font-family`:
+  - It applies to `p, li, blockquote, figcaption, dt, dd, td, th` and their descendants.
+  - It skips code and icon elements.
+  - An `:not(#…)` trick raises its specificity so it beats most site styles.
+- **Font detection.** Firefox has no API that lists installed fonts. Instead, `font-switcher.detect` measures text on a canvas with and without the font. It runs inside the page, so it respects Firefox's font-visibility rules for that page.
+
+### Source map
+
+| Path | Responsibility |
+|------|----------------|
+| `extension/manifest.json` | What Firefox needs to know: permissions, scripts, popup, IDs. |
+| `extension/popup/` | Popup HTML and CSS (no logic). |
+| `src/main/font_switcher/css.cljs` | **Pure.** Font name → stylesheet; escaping; which elements are affected. |
+| `src/main/font_switcher/site.cljs` | **Pure.** Hostname → storage key. |
+| `src/main/font_switcher/messages.cljs` | The popup ↔ content-script message format. |
+| `src/main/font_switcher/storage.cljs` | All `browser.storage` access. |
+| `src/main/font_switcher/detect.cljs` | Canvas-based font detection. |
+| `src/main/font_switcher/content.cljs` | Content-script entry point. |
+| `src/main/font_switcher/popup.cljs` | Popup entry point. |
+| `src/test/` | `cljs.test` unit tests (files end in `_test.cljs`). |
+| `dev/` | The `check:css` fixture page and its render script. |
+
+### Why not `shadow-cljs watch`?
+
+shadow-cljs development builds load code with `eval`. Firefox forbids `eval` in Manifest V3 extensions. So every build, even in `npm run dev`, is a `release` build. In development we add `--debug` so the output stays readable. You lose the REPL and hot reload, but `web-ext` reloads the extension on every rebuild, which is good enough for a project this small.
+
+## Making changes
+
+### Changing which elements are affected
+
+1. Edit `text-elements` or `excluded-elements` in `css.cljs`.
+2. Add a case to `dev/css-fixture.html`: an element with an `id`, and its expected font in the `expect` table.
+3. Run `npm run check:css` and confirm every row says PASS.
+
+### Code style
+
+- Every source file starts with `;; SPDX-License-Identifier: GPL-3.0-or-later` (or the HTML/CSS/JS comment equivalent).
+- Every namespace has a docstring saying what it owns; public functions have docstrings.
+- Pure logic goes in `css.cljs` or `site.cljs` (or a new pure namespace) and gets unit tests. Only `storage.cljs`, `content.cljs`, `popup.cljs` and `detect.cljs` touch browser APIs.
+- Hint JS objects with `^js` so advanced compilation doesn't rename their properties. Check that the build reports `0 warnings`.
+- Any user input that ends up in CSS goes through `font-switcher.css/css-string`.
+- Keep the content script small, because it loads on every page. Avoid adding dependencies.
+- `npm test`, `npm run check:css` and `npm run lint` must all pass before you open a PR.
+
+### Manual test checklist
+
+Run `npm run dev` and check:
+
+- [ ] On a Substack post and a Medium article, applying an installed font switches body text without a reload. Headings and code keep their font, and the popup shows ✓.
+- [ ] After a reload, the font is still applied, with no flash of the original font.
+- [ ] A made-up font name shows ⚠.
+- [ ] Entering `x" } body{display:none` leaves the page intact.
+- [ ] **Reset site** restores the original font. Other sites are unaffected.
+- [ ] On `about:addons`, the popup says fonts can't be changed there.
+- [ ] On Android, the popup is usable at phone width.
+
+## Releasing
+
+1. Bump `version` in both `extension/manifest.json` and `package.json`.
+2. Run `npm run package`.
+3. Sign or publish through [addons.mozilla.org](https://addons.mozilla.org/developers/). Choose **unlisted** for self-distribution or **listed** for the public store. To sign from the command line, use `npx web-ext sign --channel unlisted` with AMO API keys.
+4. AMO requires the source code for compiled extensions. Upload a `git archive` zip of the tagged commit, with these reviewer notes: *"Install Node 20+ and a JDK 21+, then run `npm ci && npm run build`. The output is `extension/js/`."*
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [GPL-3.0-or-later](LICENSE).

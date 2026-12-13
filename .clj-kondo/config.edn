@@ -1,0 +1,2 @@
+;; clj-kondo configuration. `npm run lint` must stay free of errors and warnings.
+{:hooks {:macroexpand {shadow.cljs.modern/js-await hooks.js-await/js-await}}}

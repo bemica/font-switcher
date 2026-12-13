@@ -1,0 +1,25 @@
+{
+  "name": "font-switcher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Firefox extension: read any website in any font installed on your system.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "shadow-cljs release content popup",
+    "build:debug": "shadow-cljs release content popup --debug",
+    "watch:cljs": "chokidar \"src/main/**/*.cljs\" --initial -c \"npm run build:debug\"",
+    "dev": "run-p watch:cljs \"web-ext:run -- --start-url https://substack.com\"",
+    "dev:android": "run-p watch:cljs \"web-ext:run -- -t firefox-android\"",
+    "web-ext:run": "web-ext run",
+    "test": "shadow-cljs compile test && node out/test.js",
+    "lint": "clj-kondo --lint src && web-ext lint",
+    "package": "npm run build && web-ext build --overwrite-dest",
+    "check:css": "shadow-cljs compile test && node dev/render-css-fixture.mjs"
+  },
+  "devDependencies": {
+    "chokidar-cli": "3.0.0",
+    "npm-run-all2": "9.0.4",
+    "shadow-cljs": "3.5.14",
+    "web-ext": "10.8.0"
+  }
+}

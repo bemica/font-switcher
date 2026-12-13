@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+Firefox-only WebExtension (Manifest V3, desktop + Android) that changes a site's body-text `font-family` to a user-typed font, remembered per hostname. Written in ClojureScript (shadow-cljs). Licensed GPL-3.0-or-later. Human-facing docs: README.md (users), CONTRIBUTING.md (developers; full architecture and source map).
+
+## Commands
+
+The JDK is Homebrew keg-only. Prefix commands with `export PATH="/opt/homebrew/opt/openjdk/bin:$PATH";` if `java` isn't found.
+
+- `npm test`: cljs.test unit tests (`:test` build, Node).
+- `npm run check:css`: renders `dev/css-fixture.html` with the real stylesheet in headless Firefox, saving `out/css-fixture.png`. Read the PNG; every row must say PASS. Needs to run outside the command sandbox, because Firefox can't start inside it.
+- `npm run lint`: clj-kondo + `web-ext lint`. Must report 0 errors and 0 warnings.
+- `npm run build`: release builds into `extension/js/` (gitignored). The output must report `0 warnings`.
+- `npm run dev` / `npm run dev:android`: interactive. Launch them only when the user asks.
+
+## Architecture (where things live)
+
+- `extension/`: the unpacked extension root: `manifest.json`, `popup/` (HTML and CSS only), `icons/`.
+- `src/main/font_switcher/`:
+  - `css.cljs`, `site.cljs`: **pure**, unit-tested.
+  - `storage.cljs`: the only `browser.storage` access.
+  - `messages.cljs`: the popup ↔ content-script protocol. There is one message, `get-status`.
+  - `detect.cljs`: canvas width-comparison font detection.
+  - `content.cljs`, `popup.cljs`: entry points (`init`).
+- Data flow: the popup writes `storage.local["site:<host>"] = {font}`. Content scripts listen to `storage.onChanged` and add, update or remove `<style id="font-switcher-style">`. There is no background script.
+
+## Invariants (don't break these)
+
+1. The injected CSS sets **only `font-family`**. Never touch size, weight, spacing, colour or layout.
+2. Every user string interpolated into CSS goes through `font-switcher.css/css-string`. Keep `css-string-injection-test` passing.
+3. The content script inserts exactly one element, the `<style>`, using `textContent`, never `innerHTML`.
+4. No background script, and no new permissions beyond `storage` + `<all_urls>`, without discussing it with the user. AMO reviews permissions.
+5. Font detection runs in the content script (the page context), not the popup. Firefox's font-visibility rules differ per page.
+6. Storage keys come from `font-switcher.site/site-key` in both scripts. Values are objects (`{font: …}`), so future settings can be added.
+7. The content script loads on every page. Keep it small, and add no runtime dependencies.
+
+## Gotchas
+
+- **No `shadow-cljs watch` or `compile` for the extension.** Dev builds load code with `eval`, which the MV3 CSP blocks. Always use `release` (`--debug` for readable output). `compile` is fine for the `:test` build only.
+- **Advanced compilation renames properties.** Hint JS values with `^js` (and write `#js {...}` literals) so `:infer-externs :auto` keeps property names like `.-font` and `.-detected`. A build with warnings usually means a missing hint.
+- `js-await` (from `shadow.cljs.modern`) is used for promises. clj-kondo understands it via `.clj-kondo/hooks/js_await.clj`.
+- `gecko_android.strict_min_version` must stay ≥ 142, because that's when Android started supporting `data_collection_permissions`. Desktop's minimum is 140 (ESR).
+- zsh `noclobber` may be on. Use `>|` to overwrite files from the shell, or use the Write tool.
+
+## Verifying a change
+
+1. `npm test && npm run lint && npm run build` all pass with 0 warnings.
+2. For CSS or selector changes, also run `npm run check:css` and read `out/css-fixture.png`. Add a fixture case for new behaviour.
+3. Anything that needs a real page (popup, storage, detection) can't be automated here yet. Tell the user which items from the manual checklist in CONTRIBUTING.md to run.
+
+## Conventions
+
+- Every file starts with an SPDX header: `;; SPDX-License-Identifier: GPL-3.0-or-later`.
+- Every namespace has a docstring stating its responsibility; public fns have docstrings.
+- New pure logic goes in a pure namespace with tests under `src/test/font_switcher/*_test.cljs`.
+- Update README.md, CONTRIBUTING.md and this file whenever behaviour, commands or architecture change.

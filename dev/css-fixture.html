@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     CSS fixture for `npm run check:css`. dev/render-css-fixture.mjs swaps in the
+     real stylesheet for "Courier New", renders this page in headless Firefox and
+     saves out/css-fixture.png. Every row of the table must say PASS.
+     Add a case: add an element with an id, plus its expected font to `expect`. -->
+<style id="font-switcher-style">/*FONT_SWITCHER_CSS*/</style>
+<style>/* hostile site styles, loaded AFTER ours */
+body { font-family: Georgia !important; }
+.post p { font-family: Georgia !important; }
+.post p span.fancy { font-family: Georgia !important; }
+.icon-star { font-family: "Material Icons", Georgia; }
+code, pre { font-family: Menlo, monospace; }
+#results td { font-family: system-ui !important; } #results { font: 14px system-ui; }
+</style></head><body>
+<div class="post">
+<h1 id="h">Heading</h1>
+<p id="p">Para <span id="span" class="fancy">fancy span</span> <code id="code">inline code</code> <span id="icon" class="icon-star">star</span></p>
+<ul><li id="li">List item <a id="a" href="#">link</a></li></ul>
+<pre id="pre"><span id="prespan">x = 1</span></pre>
+<ul><li><pre><span id="lipre">nested pre in li</span></pre></li></ul>
+<blockquote id="bq">Quote</blockquote>
+</div>
+<table id="results"></table>
+<script>
+const expect = {h:"Georgia", p:"Courier New", span:"Courier New", code:"Menlo", icon:"Material Icons", li:"Courier New", a:"Courier New", pre:"Menlo", prespan:"Menlo", lipre:"Menlo", bq:"Courier New"};
+const t = document.getElementById("results");
+for (const [id, want] of Object.entries(expect)) {
+  const got = getComputedStyle(document.getElementById(id)).fontFamily;
+  const ok = got.replace(/"/g,"").startsWith(want);
+  t.insertAdjacentHTML("beforeend", "<tr><td>"+(ok?"PASS":"FAIL")+"</td><td>"+id+"</td><td>"+got.replace(/</g,"&lt;")+"</td></tr>");
+}
+</script></body></html>
