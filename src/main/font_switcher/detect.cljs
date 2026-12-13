@@ -9,7 +9,13 @@
   This runs in the content script on purpose. Firefox's anti-fingerprinting
   font visibility rules (private windows, Strict tracking protection) can hide
   user-installed fonts from web pages, and measuring inside the page tells the
-  user what the page will actually render."
+  user what the page will actually render.
+
+  Web fonts with the same name: a page's own @font-face rules shadow system
+  fonts of the same family name. For example, Medium declares its own
+  `OpenDyslexic`. Such a face stays unloaded until something uses it, and canvas
+  measures the fallback until it has downloaded. So we ask the page to load the
+  family first (see `load-page-font`)."
   (:require [font-switcher.css :as css]))
 
 (def ^:private sample-text
@@ -22,16 +28,40 @@
   (set! (.-font ctx) font-shorthand)
   (.-width (.measureText ctx sample-text)))
 
-(defn available?
-  "True when `font-name` renders differently from every generic fallback in
-  at least one comparison, i.e. the page can use it."
-  [font-name]
+(def ^:private page-font-timeout-ms
+  "How long to wait for a page's web font of the same name to download."
+  3000)
+
+(defn- load-page-font
+  "Promise that resolves once any @font-face the page declares for `quoted`
+  (a CSS-quoted family name) has loaded, or after a timeout. It never rejects.
+  For a font that only exists on the system it resolves immediately."
+  [quoted]
+  (js/Promise.
+   (fn [resolve _reject]
+     (js/setTimeout resolve page-font-timeout-ms)
+     (try
+       (-> (.load (.-fonts js/document) (str "72px " quoted))
+           (.then resolve resolve))
+       (catch :default _ (resolve))))))
+
+(defn- measurably-different?
+  "True when `quoted` renders at a different width from at least one generic
+  family, i.e. the page has a font by that name."
+  [quoted]
   (let [^js canvas (.createElement js/document "canvas")
-        ^js ctx    (.getContext canvas "2d")
-        quoted     (css/css-string font-name)]
+        ^js ctx    (.getContext canvas "2d")]
     (boolean
      (when ctx
        (some (fn [generic]
                (not= (text-width ctx (str "72px " generic))
                      (text-width ctx (str "72px " quoted ", " generic))))
              generic-families)))))
+
+(defn check-available
+  "Promise of true when the page can render `font-name`, whether as an
+  installed font or as the page's own web font of that name."
+  [font-name]
+  (let [quoted (css/css-string font-name)]
+    (-> (load-page-font quoted)
+        (.then #(measurably-different? quoted)))))

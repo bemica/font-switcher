@@ -72,6 +72,8 @@ popup (popup.cljs)                         content script (content.cljs), one pe
   - It skips code and icon elements.
   - An `:not(#…)` trick raises its specificity so it beats most site styles.
 - **Font detection.** Firefox has no API that lists installed fonts. Instead, `font-switcher.detect` measures text on a canvas with and without the font. It runs inside the page, so it respects Firefox's font-visibility rules for that page.
+  - A page's own `@font-face` of the same name (Medium ships `OpenDyslexic`) shadows the system font. It also measures as the fallback until it has downloaded.
+  - So detection first calls `document.fonts.load(...)`, with a 3 s timeout, and only then measures.
 
 ### Source map
 

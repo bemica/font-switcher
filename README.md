@@ -34,6 +34,8 @@ After you press **Apply**, the popup tells you whether it found the font:
 - **✓ Showing this site in …**: the font is applied.
 - **⚠ … wasn't found on this page**: check the spelling against the table above. Also see *Troubleshooting* below.
 
+Some sites ship their own copy of a popular font, e.g. Medium includes OpenDyslexic. On those sites you'll see the site's copy, which may look slightly different from the version you installed.
+
 ## Installing
 
 Font Switcher isn't on addons.mozilla.org yet. Until it is, you can build it and load it yourself; see [CONTRIBUTING.md](CONTRIBUTING.md). A temporary add-on stays loaded until Firefox restarts.

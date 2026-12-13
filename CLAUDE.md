@@ -37,6 +37,7 @@ The JDK is Homebrew keg-only. Prefix commands with `export PATH="/opt/homebrew/o
 
 - **No `shadow-cljs watch` or `compile` for the extension.** Dev builds load code with `eval`, which the MV3 CSP blocks. Always use `release` (`--debug` for readable output). `compile` is fine for the `:test` build only.
 - **Advanced compilation renames properties.** Hint JS values with `^js` (and write `#js {...}` literals) so `:infer-externs :auto` keeps property names like `.-font` and `.-detected`. A build with warnings usually means a missing hint.
+- **Pages can declare web fonts with the same name as system fonts** (Medium ships `OpenDyslexic`). Until such a font loads, canvas measures the fallback. That's why `detect/check-available` awaits `document.fonts.load` before measuring. Don't make detection synchronous again.
 - `js-await` (from `shadow.cljs.modern`) is used for promises. clj-kondo understands it via `.clj-kondo/hooks/js_await.clj`.
 - `gecko_android.strict_min_version` must stay ≥ 142, because that's when Android started supporting `data_collection_permissions`. Desktop's minimum is 140 (ESR).
 - zsh `noclobber` may be on. Use `>|` to overwrite files from the shell, or use the Write tool.

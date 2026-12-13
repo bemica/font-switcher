@@ -35,9 +35,11 @@
   [key]
   (-> (storage/get-font key)
       (.then (fn [font]
-               #js {:hostname (.-hostname js/location)
-                    :font     font
-                    :detected (when font (detect/available? font))}))))
+               (-> (if font (detect/check-available font) (js/Promise.resolve nil))
+                   (.then (fn [detected]
+                            #js {:hostname (.-hostname js/location)
+                                 :font     font
+                                 :detected detected})))))))
 
 (defn- handle-message
   "runtime.onMessage listener. Returning a promise sends its value back."
