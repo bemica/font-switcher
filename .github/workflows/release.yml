@@ -1,0 +1,105 @@
+# Releases happen only from main, in two steps:
+#
+# 1. On every push to main, release-please updates a "chore(main): release X.Y.Z"
+#    pull request. It bumps the version in package.json and
+#    extension/manifest.json and writes CHANGELOG.md, based on the Conventional
+#    Commit messages since the last release (feat: -> minor, fix: -> patch,
+#    feat!: / BREAKING CHANGE -> major).
+# 2. Merging that pull request pushes to main again. This time release-please
+#    tags the merge commit and creates a GitHub Release, and the `publish` job
+#    tests, builds and submits exactly that tagged commit to addons.mozilla.org.
+#
+# One-time setup (see CONTRIBUTING.md, "Releasing"): repository secrets
+# AMO_JWT_ISSUER and AMO_JWT_SECRET, and "Allow GitHub Actions to create and
+# approve pull requests" in the repository's Actions settings.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      body: ${{ steps.release.outputs.body }}
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to attach files to the GitHub Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: ./.github/actions/setup
+
+      - name: Check that the manifest version matches the tag
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          version=$(node -p 'require("./extension/manifest.json").version')
+          [ "v$version" = "$TAG" ] || { echo "manifest.json says $version, tag is $TAG"; exit 1; }
+
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Lint
+        run: npm run lint
+      - name: CSS check (headless Firefox)
+        # GitHub's Ubuntu runners have geckodriver in the folder named by the
+        # machine's $GECKOWEBDRIVER variable. Read it in the shell: the
+        # ${{ env }} context only sees variables the workflow itself defines.
+        run: |
+          if [ -n "${GECKOWEBDRIVER:-}" ]; then export GECKODRIVER="$GECKOWEBDRIVER/geckodriver"; fi
+          npm run check:css
+
+      - name: Package extension and source code
+        run: |
+          npm run package
+          git archive --format=zip --output="web-ext-artifacts/source-code.zip" HEAD
+
+      - name: Prepare store metadata
+        env:
+          RELEASE_NOTES: ${{ needs.release-please.outputs.body }}
+        run: node dev/amo-metadata.mjs > "$RUNNER_TEMP/amo-metadata.json"
+
+      # Submits to the public (listed) channel. AMO reviews it; it goes live
+      # once approved, without waiting here (--approval-timeout 0).
+      - name: Submit to addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: >
+          npx web-ext sign
+          --channel listed
+          --amo-metadata "$RUNNER_TEMP/amo-metadata.json"
+          --upload-source-code web-ext-artifacts/source-code.zip
+          --approval-timeout 0
+
+      - name: Attach files to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh release upload "$TAG" web-ext-artifacts/*.zip --clobber

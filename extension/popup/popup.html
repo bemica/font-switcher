@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Toolbar popup. Behaviour lives in src/main/font_switcher/popup.cljs;
+     it shows exactly one of the three <section>s at a time. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading Font Switcher</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Reading Font Switcher</h1>
+
+    <!-- Shown when the extension lacks permission to run on websites. -->
+    <section id="no-access" hidden>
+      <p>Reading Font Switcher needs access to websites to change their fonts.</p>
+      <button type="button" id="grant" class="primary">Grant access</button>
+    </section>
+
+    <!-- Shown on pages the extension can't touch (about:, add-on store, …). -->
+    <section id="unavailable" hidden>
+      <p id="unavailable-message"></p>
+    </section>
+
+    <!-- The normal view. -->
+    <form id="font-form" hidden>
+      <p class="site">Font for <strong id="site"></strong></p>
+      <label for="font">Font name</label>
+      <input id="font" type="text" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="e.g. Georgia" enterkeyhint="done">
+      <!-- Options are filled in from font-switcher.bundled/fonts. -->
+      <label for="bundled" class="secondary-label">Or pick an included font</label>
+      <select id="bundled">
+        <option value="">Choose a font…</option>
+      </select>
+      <div class="actions">
+        <button type="submit" class="primary">Apply</button>
+        <button type="button" id="reset">Reset site</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script src="../js/popup/popup.js"></script>
+</body>
+</html>
