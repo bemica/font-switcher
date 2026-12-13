@@ -5,7 +5,8 @@
   "description": "Firefox extension: read any website in any font installed on your system.",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "build": "shadow-cljs release content popup",
+    "clean": "node -e \"require('fs').rmSync('extension/js', {recursive: true, force: true})\"",
+    "build": "npm run clean && shadow-cljs release content popup",
     "build:debug": "shadow-cljs release content popup --debug",
     "watch:cljs": "chokidar \"src/main/**/*.cljs\" --initial -c \"npm run build:debug\"",
     "dev": "run-p watch:cljs \"web-ext:run -- --start-url https://substack.com\"",

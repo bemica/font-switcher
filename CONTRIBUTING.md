@@ -54,6 +54,13 @@ npm install
    ```
    The variable must be `WEB_EXT_ADB_DEVICE`. `--android-device` is only an alias, and web-ext silently ignores `WEB_EXT_*` variables named after aliases.
    For Firefox Nightly, use `org.mozilla.fenix` as the APK.
+5. Open the popup from **⋮ → Extensions → Font Switcher**.
+
+Things that differ from desktop:
+
+- **No throwaway profile.** web-ext asks Firefox to start with a temporary profile, but Firefox for Android (release) ignores the request. The extension is installed temporarily into **your normal profile, alongside your tabs and other add-ons**, and is removed when Firefox restarts.
+  - To keep your everyday browser out of it, install **Firefox Nightly** from the Play Store, enable remote debugging there, and use `WEB_EXT_FIREFOX_APK=org.mozilla.fenix`. Nightly is a separate app with its own data.
+- **Check that the install happened.** web-ext can stall after `You can connect to this Android device on TCP port …` without installing anything. If Font Switcher isn't listed under **⋮ → Extensions**, look in web-ext's output for an error.
 
 ## How it works
 

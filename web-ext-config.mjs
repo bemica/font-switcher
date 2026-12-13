@@ -3,5 +3,5 @@
 export default {
   sourceDir: "extension",
   artifactsDir: "web-ext-artifacts",
-  ignoreFiles: ["js/cljs-runtime", "js/**/manifest.edn"],
+  ignoreFiles: ["js/*/cljs-runtime", "js/*/manifest.edn"],
 };
