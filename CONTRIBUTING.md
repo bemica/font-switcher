@@ -50,8 +50,9 @@ npm install
 3. Install `adb` (`brew install android-platform-tools`), connect the phone and run `adb devices` to get its ID.
 4. Run:
    ```sh
-   WEB_EXT_ANDROID_DEVICE=<id> WEB_EXT_FIREFOX_APK=org.mozilla.firefox npm run dev:android
+   WEB_EXT_ADB_DEVICE=<id> WEB_EXT_FIREFOX_APK=org.mozilla.firefox npm run dev:android
    ```
+   The variable must be `WEB_EXT_ADB_DEVICE`. `--android-device` is only an alias, and web-ext silently ignores `WEB_EXT_*` variables named after aliases.
    For Firefox Nightly, use `org.mozilla.fenix` as the APK.
 
 ## How it works
