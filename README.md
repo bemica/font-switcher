@@ -87,7 +87,7 @@ Reading Font Switcher collects nothing and sends nothing anywhere. Your font cho
 
 ## License
 
-Reading Font Switcher is free software, licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Reading Font Switcher is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The included fonts are not part of the GPL code. Each is licensed under the [SIL Open Font License 1.1](https://openfontlicense.org/), and its license ships next to the font files in the extension (`fonts/<name>/LICENSE`):
 

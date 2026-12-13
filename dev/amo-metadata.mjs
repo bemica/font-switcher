@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Prints the metadata JSON that `web-ext sign --amo-metadata` sends to
 // addons.mozilla.org: the store listing from amo/listing.json, plus this
@@ -29,7 +29,9 @@ const notes = plainReleaseNotes(process.env.RELEASE_NOTES ?? "");
 const metadata = {
   ...listing,
   version: {
-    // AMO's slug for the project's license (see LICENSE and the SPDX headers).
+    // AMO's built-in licenses have no "or later" variants, and a custom
+    // license isn't wanted. GPL-3.0-or-later code may be distributed under
+    // GPL v3, so AMO's built-in "GPL-3.0-only" is accurate for this release.
     license: "GPL-3.0-only",
     ...(notes && { release_notes: { "en-US": notes } }),
   },

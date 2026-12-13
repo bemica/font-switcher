@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-only
+;; SPDX-License-Identifier: GPL-3.0-or-later
 (ns font-switcher.bundled
   "Catalog of the fonts shipped inside the extension. Pure data and lookups.
 

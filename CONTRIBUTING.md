@@ -139,7 +139,7 @@ Bundled fonts must be under an open license that allows redistribution, e.g. the
 
 ### Code style
 
-- Every source file starts with `;; SPDX-License-Identifier: GPL-3.0-only` (or the HTML/CSS/JS comment equivalent).
+- Every source file starts with `;; SPDX-License-Identifier: GPL-3.0-or-later` (or the HTML/CSS/JS comment equivalent).
 - Every namespace has a docstring saying what it owns; public functions have docstrings.
 - Pure logic goes in `css.cljs` or `site.cljs` (or a new pure namespace) and gets unit tests. Only `storage.cljs`, `content.cljs`, `popup.cljs`, `detect.cljs` and `webfonts.cljs` touch browser APIs.
 - Hint JS objects with `^js` so advanced compilation doesn't rename their properties. Check that the build reports `0 warnings`.
@@ -222,4 +222,4 @@ WEB_EXT_API_KEY=… WEB_EXT_API_SECRET=… npx web-ext sign --channel listed \
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [GPL-3.0-only](LICENSE).
+By contributing, you agree that your contributions are licensed under the [GPL-3.0-or-later](LICENSE).

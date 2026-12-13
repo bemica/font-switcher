@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-only
+;; SPDX-License-Identifier: GPL-3.0-or-later
 (ns font-switcher.site
   "Pure functions mapping a page's hostname to the per-site storage key.
   Popup and content script both use these, so they always agree on keys."

@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-only
+;; SPDX-License-Identifier: GPL-3.0-or-later
 (ns font-switcher.webfonts
   "Registers bundled fonts (font-switcher.bundled) with the current page.
 

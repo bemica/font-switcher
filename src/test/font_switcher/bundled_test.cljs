@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-only
+;; SPDX-License-Identifier: GPL-3.0-or-later
 (ns font-switcher.bundled-test
   "Checks the bundled-font catalog against extension/fonts/, which `npm test`
   fills via dev/copy-fonts.mjs before running."

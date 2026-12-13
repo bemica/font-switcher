@@ -1,4 +1,4 @@
-;; SPDX-License-Identifier: GPL-3.0-only
+;; SPDX-License-Identifier: GPL-3.0-or-later
 (ns font-switcher.css
   "Pure functions that turn a user-typed font name into the stylesheet the
   content script injects. No browser APIs live here, so everything in this

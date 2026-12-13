@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Reading Font Switcher** (repo `bemica/reading-font-switcher`, extension ID `reading-font-switcher@bemica.github.io`, which must never change): a Firefox-only WebExtension (Manifest V3, desktop + Android) that changes a site's body-text `font-family` to a user-typed font, remembered per hostname. Written in ClojureScript (shadow-cljs). Licensed GPL-3.0-only. Human-facing docs: README.md (users), CONTRIBUTING.md (developers; full architecture and source map).
+**Reading Font Switcher** (repo `bemica/reading-font-switcher`, extension ID `reading-font-switcher@bemica.github.io`, which must never change): a Firefox-only WebExtension (Manifest V3, desktop + Android) that changes a site's body-text `font-family` to a user-typed font, remembered per hostname. Written in ClojureScript (shadow-cljs). Licensed GPL-3.0-or-later (the AMO listing deliberately uses AMO's built-in `GPL-3.0-only`, which this permits; see `dev/amo-metadata.mjs`). Human-facing docs: README.md (users), CONTRIBUTING.md (developers; full architecture and source map).
 
 ## Commands
 
@@ -64,7 +64,7 @@ CI and releases (details in CONTRIBUTING.md, "CI" and "Releasing"):
 
 ## Conventions
 
-- Every file starts with an SPDX header: `;; SPDX-License-Identifier: GPL-3.0-only`.
+- Every file starts with an SPDX header: `;; SPDX-License-Identifier: GPL-3.0-or-later`.
 - Every namespace has a docstring stating its responsibility; public fns have docstrings.
 - New pure logic goes in a pure namespace with tests under `src/test/font_switcher/*_test.cljs`.
 - Update README.md, CONTRIBUTING.md and this file whenever behaviour, commands or architecture change.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 //
 // `npm run check:css`: renders dev/css-fixture.html with the real generated
 // stylesheet in headless Firefox (driven by geckodriver over WebDriver), reads
